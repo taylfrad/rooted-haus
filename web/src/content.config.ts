@@ -307,6 +307,13 @@ const careersPage = defineCollection({
         /** Choices in the form's "Years of experience" and "Cosmetology license" menus. */
         experienceOptions: z.array(z.string()).default(['Student', 'Less than 2 years', '2 to 5 years', '6 or more years']),
         licenseOptions: z.array(z.string()).default(['Licensed', 'In school', 'Not yet']),
+        /** The questionnaire inside the form, after "Tell us about yourself". A question with choices is answered by
+         *  picking one; without them it gets a written answer. The careers Worker emails up to 12 of them. */
+        questionsTitle: label('Getting to know you'),
+        questionsText: z.string().optional(),
+        questions: z
+          .array(z.object({ question: z.string(), choices: z.array(z.string()).default([]), required: z.boolean().default(false) }))
+          .default([]),
         steps: z.array(z.object({ title: z.string(), text: z.string() })).default([]),
       }),
     }),

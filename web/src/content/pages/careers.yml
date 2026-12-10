@@ -80,7 +80,7 @@ apply:
   stepsTitle: "What happens next"
   startScript: "come grow with us"
   startTitle: "Ready to plant your roots?"
-  startText: "It takes about five minutes, and you can attach your resume if you have one."
+  startText: "It takes about ten minutes, and you can attach your resume if you have one."
   startButton: "Start your application"
   thanksTitle: "Thank you for applying!"
   thanksText: "We have your application and will be in touch shortly."
@@ -93,6 +93,24 @@ apply:
     - "Licensed"
     - "In school"
     - "Not yet"
+  questionsTitle: "Getting to know you"
+  questionsText: "There are no right or wrong answers here. We would simply love to hear from you, in your own words."
+  questions:
+    - question: "What drew you into The Rooted Haus specifically?"
+      required: true
+    - question: "What does a healthy, low-toxin lifestyle mean to you personally?"
+      required: true
+    - question: "What are some intentional choices you make in your everyday life to support your health and wellness?"
+      required: true
+    - question: "Which statement best describes your approach to low-tox living?"
+      required: true
+      choices:
+        - "I almost always prioritize low-tox products and holistic wellness in my everyday life."
+        - "I’m intentional about some areas of my lifestyle and continually learning more."
+        - "I don’t currently prioritize low-tox living, but I’m open to learning."
+        - "Holistic wellness isn’t something I’m particularly interested in."
+    - question: "What qualities do you value most in a salon environment and the people you work alongside?"
+      required: true
   steps:
     - title: "Say hello"
       text: "Reach out and tell us a little about yourself and the role you are interested in."

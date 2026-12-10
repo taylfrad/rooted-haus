@@ -680,6 +680,16 @@ content:
           - { name: thanksText, label: "Thank-you message after sending", type: text }
           - { name: experienceOptions, label: "Choices for \"Years of experience\"", type: string, list: true }
           - { name: licenseOptions, label: "Choices for \"Cosmetology license\"", type: string, list: true }
+          - { name: questionsTitle, label: "Heading above the application questions", type: string }
+          - { name: questionsText, label: "Sentence under that heading (optional)", type: text }
+          - name: questions
+            label: "Application questions (up to 12; each answer is included in the emailed application)"
+            type: object
+            list: true
+            fields:
+              - { name: question, label: Question, type: text }
+              - { name: choices, label: "Choices (leave empty for a written answer; add choices to have them pick one)", type: string, list: true }
+              - { name: required, label: Must be answered, type: boolean }
           - name: steps
             label: What happens after someone applies
             type: object

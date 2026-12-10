@@ -19,13 +19,17 @@ once the address is saved.
 ## Job applications (Careers page)
 
 Applicants fill in their name, email, phone, the role they want, years of experience, license status, an optional
-Instagram or portfolio link, a few words about themselves, and an optional resume (PDF, DOC or DOCX, up to 5 MB).
-A "verify you are human" check (Cloudflare Turnstile) stops spam bots.
+Instagram or portfolio link, a few words about themselves, the studio's application questions ("Getting to know you"),
+and an optional resume (PDF, DOC or DOCX, up to 5 MB). A "verify you are human" check (Cloudflare Turnstile) stops
+spam bots.
 
 Each application arrives by email from **careers@rooted-haus.com**, with the resume attached. Replying to the email
 goes straight to the applicant. Mail sent to careers@rooted-haus.com is forwarded to the studio's inbox too.
 
 The choices in the experience and license menus are edited in the panel (Plant Your Roots page > Application form).
+So are the application questions (up to 12): each is answered in writing, or by picking one when it has choices, and
+can be marked "Must be answered". The form sends each question's wording with its answer, so the emailed application
+lists the questions exactly as they read on the page, and changing them needs no Worker deploy.
 
 ### How it works
 
