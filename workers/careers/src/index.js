@@ -27,6 +27,12 @@ const LABELS = {
   portfolio: 'Instagram or portfolio',
   message: 'About them',
 };
+// The application questions are edited in the site's panel, not here. The form sends each answer as q1, q2, ... with the
+// question's wording beside it as q1_text, q2_text, ..., so the email shows the questions as they read on the page and
+// changing them needs no new deploy of this Worker. The Careers page shows at most this many.
+const MAX_QUESTIONS = 12;
+const QUESTION_LIMIT = 300;
+const ANSWER_LIMIT = 3000;
 // Resume types, checked by the file's first bytes rather than its name.
 const TYPES = [
   { ext: 'pdf', mime: 'application/pdf', magic: [0x25, 0x50, 0x44, 0x46] }, // %PDF
@@ -60,6 +66,14 @@ export default {
     if (missing.length) return reply(400, `Please fill in: ${missing.map((k) => LABELS[k]).join(', ')}.`);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(answers.email)) return reply(400, 'Please check your email address.');
 
+    // Questions left unanswered (the page decides which must be answered) are left out of the email.
+    const questions = [];
+    for (let i = 1; i <= MAX_QUESTIONS; i++) {
+      const question = str(form.get(`q${i}_text`)).replace(/\s+/g, ' ').slice(0, QUESTION_LIMIT);
+      const answer = str(form.get(`q${i}`)).slice(0, ANSWER_LIMIT);
+      if (question && answer) questions.push({ question, answer });
+    }
+
     let attachment;
     const file = form.get('resume');
     if (file && typeof file === 'object' && file.size > 0) {
@@ -78,6 +92,7 @@ export default {
       'A new application from the Careers page on rooted-haus.com.',
       '',
       ...rows.map((k) => `${LABELS[k]}: ${answers[k]}`),
+      ...(questions.length ? ['', 'Their answers:', ...questions.flatMap((q) => ['', q.question, q.answer])] : []),
       '',
       attachment ? 'Their resume is attached.' : 'No resume was attached.',
       'Reply to this email to answer them directly.',
@@ -86,6 +101,13 @@ export default {
 <table cellpadding="6" style="border-collapse:collapse">${rows
       .map((k) => `<tr><th align="left" valign="top">${LABELS[k]}</th><td style="white-space:pre-wrap">${esc(answers[k])}</td></tr>`)
       .join('')}</table>
+${
+  questions.length
+    ? `<h3 style="margin:24px 0 0">Their answers</h3>${questions
+        .map((q) => `<p style="margin:16px 0 4px"><strong>${esc(q.question)}</strong></p><p style="margin:0;white-space:pre-wrap">${esc(q.answer)}</p>`)
+        .join('')}`
+    : ''
+}
 <p>${attachment ? 'Their resume is attached.' : 'No resume was attached.'} Reply to this email to answer them directly.</p>`;
 
     try {

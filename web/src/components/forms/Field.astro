@@ -2,33 +2,52 @@
 interface Props {
   label: string;
   name: string;
-  type?: 'text' | 'email' | 'tel' | 'textarea' | 'select';
+  type?: 'text' | 'email' | 'tel' | 'textarea' | 'select' | 'radio';
   options?: string[];
   required?: boolean;
   placeholder?: string;
+  /** Height of a textarea, in lines. */
+  rows?: number;
+  /** The label is a whole question: shown as a sentence instead of a short label in capitals. */
+  question?: boolean;
 }
-const { label, name, type = 'text', options = [], required = false, placeholder } = Astro.props;
+const { label, name, type = 'text', options = [], required = false, placeholder, rows = 5, question = false } = Astro.props;
 const id = `f-${name}`;
 ---
 
-<div class="field">
-  <label for={id}>{label}{required && <span aria-hidden="true"> *</span>}</label>
-  {type === 'textarea' && <textarea id={id} name={name} rows="5" required={required} placeholder={placeholder} />}
-  {/* Dropdowns get a wrapper that draws the chevron, so it sits centred and matches the site in every browser. */}
-  {type === 'select' && (
-    <span class="select">
-      <select id={id} name={name} required={required}>
-        <option value="" disabled selected>Choose one</option>
-        {options.map((o) => <option value={o}>{o}</option>)}
-      </select>
-    </span>
-  )}
-  {type !== 'textarea' && type !== 'select' && <input id={id} name={name} type={type} required={required} placeholder={placeholder} />}
-</div>
+{type === 'radio' ? (
+  // Pick one: a group of choices under one question, so the question is the group's legend rather than a label.
+  <fieldset class:list={['field', { 'field--question': question }]}>
+    <legend>{label}{required && <span aria-hidden="true"> *</span>}</legend>
+    <div class="choices">
+      {options.map((o) => (
+        <label class="choice">
+          <input type="radio" name={name} value={o} required={required} />
+          <span>{o}</span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+) : (
+  <div class:list={['field', { 'field--question': question }]}>
+    <label for={id}>{label}{required && <span aria-hidden="true"> *</span>}</label>
+    {type === 'textarea' && <textarea id={id} name={name} rows={rows} required={required} placeholder={placeholder} />}
+    {/* Dropdowns get a wrapper that draws the chevron, so it sits centred and matches the site in every browser. */}
+    {type === 'select' && (
+      <span class="select">
+        <select id={id} name={name} required={required}>
+          <option value="" disabled selected>Choose one</option>
+          {options.map((o) => <option value={o}>{o}</option>)}
+        </select>
+      </span>
+    )}
+    {type !== 'textarea' && type !== 'select' && <input id={id} name={name} type={type} required={required} placeholder={placeholder} />}
+  </div>
+)}
 
 <style>
   .field { display: flex; flex-direction: column; gap: 8px; }
-  label { font-size: var(--fs-eyebrow); font-weight: 500; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--text-strong); }
+  label, legend { font-size: var(--fs-eyebrow); font-weight: 500; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--text-strong); }
   input, select, textarea { font: inherit; font-size: var(--fs-body); color: var(--text-strong); background: var(--surface-raised);
     border: 1px solid var(--border-hairline); padding: 14px 22px; box-sizing: border-box; width: 100%;
     border-radius: var(--radius-pill); transition: border-color var(--dur-base) var(--ease-soft); }
@@ -36,6 +55,29 @@ const id = `f-${name}`;
   input:hover, select:hover, textarea:hover { border-color: var(--rh-chocolate-50); }
   input:focus-visible, select:focus-visible, textarea:focus-visible { border-color: var(--focus-ring); }
   input::placeholder, textarea::placeholder { color: var(--text-muted); opacity: .8; }
+
+  /* A whole question reads as a sentence in the display face, like the step titles beside the form. */
+  .field--question > label, .field--question > legend { font-family: var(--font-display); font-size: var(--fs-title); font-weight: 400;
+    line-height: var(--lh-snug); letter-spacing: normal; text-transform: none; text-wrap: pretty; }
+
+  /* Pick one: each choice is a card the whole of which can be clicked, with a round mark that fills in olive. */
+  fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+  legend { padding: 0; margin-bottom: 14px; }
+  .choices { display: flex; flex-direction: column; gap: 10px; }
+  .choice { display: flex; gap: 14px; align-items: flex-start; padding: 14px 22px; cursor: pointer;
+    font-size: var(--fs-body); letter-spacing: normal; text-transform: none; font-weight: 400; text-wrap: pretty;
+    background: var(--surface-raised); border: 1px solid var(--border-hairline); border-radius: var(--radius-lg);
+    transition: border-color var(--dur-base) var(--ease-soft), background var(--dur-base) var(--ease-soft); }
+  .choice:hover { border-color: var(--rh-chocolate-50); }
+  .choice:has(input:checked) { border-color: var(--rh-olive); background: var(--surface-sand); }
+  .choice:has(input:focus-visible) { border-color: var(--focus-ring); outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .choice input { appearance: none; -webkit-appearance: none; flex-shrink: 0; display: grid; place-content: center;
+    width: 20px; height: 20px; margin: 2px 0 0; padding: 0; border-radius: 50%; border: 1px solid var(--rh-chocolate-50); cursor: pointer; }
+  .choice input::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--rh-olive);
+    transform: scale(0); transition: transform var(--dur-base) var(--ease-soft); }
+  .choice input:checked { border-color: var(--rh-olive); }
+  .choice input:checked::before { transform: scale(1); }
+  .choice input:focus-visible { outline: none; }
 
   /* Dropdowns: our own chevron, vertically centred, in place of the browser's arrow. */
   .select { position: relative; display: block; }
